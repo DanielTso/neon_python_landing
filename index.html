@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en" class="dark" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>pyagent — Python AI-Agent Engineering Field Guide</title>
+    <meta
+      name="description"
+      content="A five-stage engineering roadmap, curated resource directory, Hairline architecture visual, and interactive Python AI-agent terminal playground with simulated and live Gemini BYOK modes."
+    />
+    <meta name="theme-color" content="#1e2024" />
+    <meta property="og:type" content="website" />
+    <meta
+      property="og:title"
+      content="pyagent — Python AI-Agent Engineering Field Guide"
+    />
+    <meta
+      property="og:description"
+      content="From async Python and Pydantic structured outputs to MCP servers, ReAct loops, and automated evals."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231e2024'/%3E%3Crect x='9' y='9' width='14' height='14' rx='2' fill='%23e3b341'/%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;500&family=Host+Grotesk:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      (function () {
+        try {
+          var pref = localStorage.getItem('pyagent-theme') || 'system';
+          var resolved =
+            pref === 'system'
+              ? window.matchMedia('(prefers-color-scheme: dark)').matches
+                ? 'dark'
+                : 'light'
+              : pref;
+          document.documentElement.setAttribute('data-theme', resolved);
+          document.documentElement.classList.toggle('dark', resolved === 'dark');
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
