@@ -81,4 +81,4 @@ jobs:
             echo "Skipping Cloudflare deploy: set CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID in GitHub repository secrets to enable auto-deploy."
             exit 0
           fi
-          npx wrangler deploy
+          npx wrangler deploy --config dist/wrangler.json
