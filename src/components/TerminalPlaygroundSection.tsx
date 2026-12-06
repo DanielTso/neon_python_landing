@@ -70,6 +70,8 @@ export function TerminalPlaygroundSection() {
   const abortControllerRef = useRef<AbortController | null>(null);
   const copyTimerRef = useRef<number | null>(null);
   const downloadTimerRef = useRef<number | null>(null);
+  const modeButtonRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const scenarioTabRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
   const totalSteps =
     mode === 'simulated' ? activeScenario.steps.length : liveSteps.length;
@@ -350,12 +352,17 @@ export function TerminalPlaygroundSection() {
             onKeyDown={(event) => {
               if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
                 event.preventDefault();
-                handleModeChange(mode === 'simulated' ? 'live' : 'simulated');
+                const nextMode = mode === 'simulated' ? 'live' : 'simulated';
+                handleModeChange(nextMode);
+                modeButtonRefs.current[nextMode === 'simulated' ? 0 : 1]?.focus();
               }
             }}
             className="inline-flex self-start rounded-[var(--radius-control)] border border-[var(--color-rule-2)] bg-[var(--color-paper-2)] p-1 lg:self-auto"
           >
             <button
+              ref={(el) => {
+                modeButtonRefs.current[0] = el;
+              }}
               type="button"
               role="radio"
               aria-checked={mode === 'simulated'}
@@ -369,6 +376,9 @@ export function TerminalPlaygroundSection() {
               Simulated
             </button>
             <button
+              ref={(el) => {
+                modeButtonRefs.current[1] = el;
+              }}
               type="button"
               role="radio"
               aria-checked={mode === 'live'}
@@ -466,24 +476,26 @@ export function TerminalPlaygroundSection() {
             return (
               <button
                 key={scenario.id}
+                ref={(el) => {
+                  scenarioTabRefs.current[index] = el;
+                }}
                 type="button"
                 role="tab"
                 aria-selected={isActive}
                 onClick={() => handleSelectScenario(scenario)}
                 onKeyDown={(event) => {
                   if (event.key === 'ArrowRight') {
-                    const next =
-                      PLAYGROUND_SCENARIOS[
-                        (index + 1) % PLAYGROUND_SCENARIOS.length
-                      ];
-                    handleSelectScenario(next);
+                    event.preventDefault();
+                    const nextIndex = (index + 1) % PLAYGROUND_SCENARIOS.length;
+                    handleSelectScenario(PLAYGROUND_SCENARIOS[nextIndex]);
+                    scenarioTabRefs.current[nextIndex]?.focus();
                   } else if (event.key === 'ArrowLeft') {
-                    const prev =
-                      PLAYGROUND_SCENARIOS[
-                        (index - 1 + PLAYGROUND_SCENARIOS.length) %
-                          PLAYGROUND_SCENARIOS.length
-                      ];
-                    handleSelectScenario(prev);
+                    event.preventDefault();
+                    const prevIndex =
+                      (index - 1 + PLAYGROUND_SCENARIOS.length) %
+                      PLAYGROUND_SCENARIOS.length;
+                    handleSelectScenario(PLAYGROUND_SCENARIOS[prevIndex]);
+                    scenarioTabRefs.current[prevIndex]?.focus();
                   }
                 }}
                 className={`cursor-pointer rounded-[var(--radius-control)] border px-3 py-2 text-[14px] font-medium transition-[background-color,border-color,color] duration-150 ${

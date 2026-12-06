@@ -73,7 +73,7 @@ export function RoadmapSection() {
                       {stage.packages.map((pkg) => (
                         <span
                           key={pkg}
-                          className="measured rounded-[var(--radius-chip)] border border-[var(--color-rule)] bg-[var(--color-paper-3)] px-2.5 py-1 text-[13px] text-[var(--color-cool)]"
+                          className="measured rounded-[var(--radius-chip)] border border-[var(--color-rule)] bg-[var(--color-paper-3)] px-3 py-1 text-[13px] text-[var(--color-cool)]"
                         >
                           {pkg}
                         </span>

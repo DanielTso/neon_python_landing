@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Menu, Monitor, Moon, Sun, X } from 'lucide-react';
 import { useTheme, type ThemePreference } from '../hooks/useTheme';
 
@@ -23,6 +23,7 @@ const THEME_OPTIONS: Array<{
 export function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
   const { preference, setTheme } = useTheme();
+  const themeButtonRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
   return (
     <header
@@ -63,26 +64,28 @@ export function Navbar() {
               );
               if (event.key === 'ArrowRight') {
                 event.preventDefault();
-                setTheme(
-                  THEME_OPTIONS[(currentIndex + 1) % THEME_OPTIONS.length].value,
-                );
+                const nextIndex = (currentIndex + 1) % THEME_OPTIONS.length;
+                setTheme(THEME_OPTIONS[nextIndex].value);
+                themeButtonRefs.current[nextIndex]?.focus();
               } else if (event.key === 'ArrowLeft') {
                 event.preventDefault();
-                setTheme(
-                  THEME_OPTIONS[
-                    (currentIndex - 1 + THEME_OPTIONS.length) %
-                      THEME_OPTIONS.length
-                  ].value,
-                );
+                const prevIndex =
+                  (currentIndex - 1 + THEME_OPTIONS.length) %
+                  THEME_OPTIONS.length;
+                setTheme(THEME_OPTIONS[prevIndex].value);
+                themeButtonRefs.current[prevIndex]?.focus();
               }
             }}
             className="inline-flex rounded-[var(--radius-control)] border border-[var(--color-rule-2)] bg-[var(--color-paper-2)] p-1"
           >
-            {THEME_OPTIONS.map(({ value, label, Icon }) => {
+            {THEME_OPTIONS.map(({ value, label, Icon }, index) => {
               const isSelected = preference === value;
               return (
                 <button
                   key={value}
+                  ref={(el) => {
+                    themeButtonRefs.current[index] = el;
+                  }}
                   type="button"
                   role="radio"
                   aria-checked={isSelected}

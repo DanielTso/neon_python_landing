@@ -74,9 +74,15 @@ def main() -> None:
             print(response.text)
             return
 
-        contents.append(response.candidates[0].content)
+        if response.candidates and response.candidates[0].content:
+            contents.append(response.candidates[0].content)
         for call in response.function_calls:
-            result = tool_map[call.name](**dict(call.args or {}))
+            tool_fn = tool_map.get(call.name)
+            result = (
+                tool_fn(**dict(call.args or {}))
+                if tool_fn is not None
+                else {"error": f"Unknown tool: {call.name}"}
+            )
             contents.append(
                 types.Part.from_function_response(name=call.name, response=result)
             )
@@ -141,9 +147,15 @@ def main() -> None:
             print(response.text)
             return
 
-        contents.append(response.candidates[0].content)
+        if response.candidates and response.candidates[0].content:
+            contents.append(response.candidates[0].content)
         for call in response.function_calls:
-            result = tool_map[call.name](**dict(call.args or {}))
+            tool_fn = tool_map.get(call.name)
+            result = (
+                tool_fn(**dict(call.args or {}))
+                if tool_fn is not None
+                else {"error": f"Unknown tool: {call.name}"}
+            )
             contents.append(
                 types.Part.from_function_response(name=call.name, response=result)
             )
@@ -233,9 +245,15 @@ def main() -> None:
             print(response.text)
             return
 
-        contents.append(response.candidates[0].content)
+        if response.candidates and response.candidates[0].content:
+            contents.append(response.candidates[0].content)
         for call in response.function_calls:
-            result = tool_map[call.name](**dict(call.args or {}))
+            tool_fn = tool_map.get(call.name)
+            result = (
+                tool_fn(**dict(call.args or {}))
+                if tool_fn is not None
+                else {"error": f"Unknown tool: {call.name}"}
+            )
             contents.append(
                 types.Part.from_function_response(name=call.name, response=result)
             )

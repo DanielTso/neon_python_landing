@@ -293,7 +293,6 @@ export async function runLiveGeminiAgent({
 
     const startedAt = performance.now();
     let response: Response;
-    let payload: GeminiResponse;
 
     try {
       response = await fetch(endpoint, {
@@ -305,7 +304,6 @@ export async function runLiveGeminiAgent({
         body: JSON.stringify(requestBody),
         signal,
       });
-      payload = (await response.json()) as GeminiResponse;
     } catch (err) {
       if (signal.aborted) return;
       const message =
@@ -320,6 +318,21 @@ export async function runLiveGeminiAgent({
         rawPayload: { error: 'network_error', message },
       });
       return;
+    }
+
+    const rawText = await response.text();
+    let payload: GeminiResponse = {};
+    if (rawText) {
+      try {
+        payload = JSON.parse(rawText) as GeminiResponse;
+      } catch {
+        payload = {
+          error: {
+            code: response.status,
+            message: rawText.slice(0, 240),
+          },
+        };
+      }
     }
 
     const latencyMs = Math.round(performance.now() - startedAt);
@@ -379,21 +392,23 @@ export async function runLiveGeminiAgent({
         const formattedArgs = Object.entries(args)
           .map(([k, v]) => `${k}=${JSON.stringify(v)}`)
           .join(', ');
+        const attachTurnMetrics = i === 0 && textParts.length === 0;
 
         onStep({
           id: `live-call-${turn}-${i}-${Date.now()}`,
           tag: 'TOOL_CALL',
           content: `${call.name}(${formattedArgs})`,
-          latencyMs: textParts.length > 0 ? 0 : latencyMs,
-          tokens: textParts.length > 0 ? 0 : totalTokens,
-          tokenDetail:
-            textParts.length > 0
-              ? undefined
-              : { prompt: promptTokens, candidates: candidateTokens },
+          latencyMs: attachTurnMetrics ? latencyMs : 0,
+          tokens: attachTurnMetrics ? totalTokens : 0,
+          tokenDetail: attachTurnMetrics
+            ? { prompt: promptTokens, candidates: candidateTokens }
+            : undefined,
           rawPayload: {
             turn: turn + 1,
             functionCall: call,
-            usageMetadata: payload.usageMetadata ?? null,
+            usageMetadata: attachTurnMetrics
+              ? (payload.usageMetadata ?? null)
+              : null,
           },
         });
 
