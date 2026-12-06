@@ -1,5 +1,9 @@
 # pyagent — Python AI-Agent Developer Landing Page
 
+**Live Demo:** https://neon-python-landing.webdeveloperarizona.workers.dev
+
+![pyagent CLI build & live check demo](./demo.gif)
+
 A runnable, client-side landing page and interactive field guide for software engineers transitioning into **Python AI-Agent development**. Built with Vite, React 19, TypeScript, Tailwind CSS v4, and `@lucasmarkes/hairline`, styled with the Hallmark **Console** theme (`graphite` dark and `paper` light colourways).
 
 ## Key Features

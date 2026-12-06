@@ -25,3 +25,4 @@ __pycache__/
 .wrangler
 .dev.vars*
 !.dev.vars.example
+demo.mp4
