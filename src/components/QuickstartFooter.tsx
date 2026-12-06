@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Check, Copy, Square, CheckSquare } from 'lucide-react';
+import { useTransientFlag } from '../hooks/useTransientFlag';
 
 const CLI_QUICKSTART = `uv init pyagent-lab --python 3.12
 cd pyagent-lab
@@ -27,16 +28,15 @@ const CHECKLIST_ITEMS = [
 ];
 
 export function QuickstartFooter() {
-  const [copied, setCopied] = useState(false);
+  const [copied, triggerCopied] = useTransientFlag(1800);
   const [checkedIds, setCheckedIds] = useState<string[]>(['uv']);
 
   const handleCopy = async () => {
     try {
       await navigator.clipboard.writeText(CLI_QUICKSTART);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1800);
+      triggerCopied();
     } catch {
-      setCopied(false);
+      // Clipboard unavailable
     }
   };
 

@@ -1,5 +1,6 @@
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { Menu, Monitor, Moon, Sun, X } from 'lucide-react';
+import { useRovingFocus } from '../hooks/useRovingFocus';
 import { useTheme, type ThemePreference } from '../hooks/useTheme';
 
 const NAV_LINKS = [
@@ -23,7 +24,7 @@ const THEME_OPTIONS: Array<{
 export function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
   const { preference, setTheme } = useTheme();
-  const themeButtonRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const themeRoving = useRovingFocus(THEME_OPTIONS.length, 'horizontal');
 
   return (
     <header
@@ -62,19 +63,9 @@ export function Navbar() {
               const currentIndex = THEME_OPTIONS.findIndex(
                 (opt) => opt.value === preference,
               );
-              if (event.key === 'ArrowRight') {
-                event.preventDefault();
-                const nextIndex = (currentIndex + 1) % THEME_OPTIONS.length;
+              themeRoving.handleKeyDown(event, currentIndex, (nextIndex) => {
                 setTheme(THEME_OPTIONS[nextIndex].value);
-                themeButtonRefs.current[nextIndex]?.focus();
-              } else if (event.key === 'ArrowLeft') {
-                event.preventDefault();
-                const prevIndex =
-                  (currentIndex - 1 + THEME_OPTIONS.length) %
-                  THEME_OPTIONS.length;
-                setTheme(THEME_OPTIONS[prevIndex].value);
-                themeButtonRefs.current[prevIndex]?.focus();
-              }
+              });
             }}
             className="inline-flex rounded-[var(--radius-control)] border border-[var(--color-rule-2)] bg-[var(--color-paper-2)] p-1"
           >
@@ -83,9 +74,7 @@ export function Navbar() {
               return (
                 <button
                   key={value}
-                  ref={(el) => {
-                    themeButtonRefs.current[index] = el;
-                  }}
+                  ref={themeRoving.setRef(index)}
                   type="button"
                   role="radio"
                   aria-checked={isSelected}

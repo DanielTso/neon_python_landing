@@ -6,6 +6,10 @@ export const GEMINI_MODELS = [
 
 export type GeminiModelId = (typeof GEMINI_MODELS)[number]['id'];
 
+export function isGeminiModelId(value: string): value is GeminiModelId {
+  return GEMINI_MODELS.some((m) => m.id === value);
+}
+
 export type TraceTag =
   | 'USER'
   | 'PLAN'

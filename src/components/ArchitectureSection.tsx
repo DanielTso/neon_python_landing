@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Relay } from '@lucasmarkes/hairline/react';
 import { ARCHITECTURE_NODES } from '../data/architecture';
+import { useRovingFocus } from '../hooks/useRovingFocus';
 
 export function ArchitectureSection() {
   const [selectedId, setSelectedId] = useState(ARCHITECTURE_NODES[0].id);
@@ -8,7 +9,7 @@ export function ArchitectureSection() {
   const [hairlineReadout, setHairlineReadout] = useState(
     'Move cursor across the relay hub to trace hop-by-hop execution',
   );
-  const radioRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const nodeRoving = useRovingFocus(ARCHITECTURE_NODES.length, 'both');
 
   useEffect(() => {
     const media = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -93,28 +94,15 @@ export function ArchitectureSection() {
                   return (
                     <button
                       key={node.id}
-                      ref={(el) => {
-                        radioRefs.current[index] = el;
-                      }}
+                      ref={nodeRoving.setRef(index)}
                       type="button"
                       role="radio"
                       aria-checked={isActive}
                       onClick={() => setSelectedId(node.id)}
                       onKeyDown={(event) => {
-                        if (event.key === 'ArrowDown' || event.key === 'ArrowRight') {
-                          event.preventDefault();
-                          const nextIndex =
-                            (index + 1) % ARCHITECTURE_NODES.length;
+                        nodeRoving.handleKeyDown(event, index, (nextIndex) => {
                           setSelectedId(ARCHITECTURE_NODES[nextIndex].id);
-                          radioRefs.current[nextIndex]?.focus();
-                        } else if (event.key === 'ArrowUp' || event.key === 'ArrowLeft') {
-                          event.preventDefault();
-                          const prevIndex =
-                            (index - 1 + ARCHITECTURE_NODES.length) %
-                            ARCHITECTURE_NODES.length;
-                          setSelectedId(ARCHITECTURE_NODES[prevIndex].id);
-                          radioRefs.current[prevIndex]?.focus();
-                        }
+                        });
                       }}
                       className={`flex cursor-pointer items-center justify-between rounded-[var(--radius-control)] border px-4 py-3 text-left transition-[background-color,border-color,color] duration-150 ${
                         isActive

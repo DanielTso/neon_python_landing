@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Check, Copy, Play, RotateCcw } from 'lucide-react';
+import { useTransientFlag } from '../hooks/useTransientFlag';
 
 interface TraceStep {
   id: string;
@@ -72,16 +73,15 @@ const TRACE_STEPS: TraceStep[] = [
 ];
 
 export function Hero() {
-  const [copied, setCopied] = useState(false);
+  const [copied, triggerCopied] = useTransientFlag(1800);
   const [activeStepCount, setActiveStepCount] = useState(2);
 
   const handleCopy = async () => {
     try {
       await navigator.clipboard.writeText(AGENT_LOOP_CODE);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1800);
+      triggerCopied();
     } catch {
-      setCopied(false);
+      // Clipboard unavailable
     }
   };
 
